@@ -42,6 +42,7 @@ export const USAGE = `starcall-mcp: read-only StarcallOS MCP server (stdio)
   --embed-model <name> embedding model (default: the model the library was indexed with)
   --no-embeddings      keyword search only
   --log <path|off>     metadata-only audit log (default <userData>/mcp.log)
+  --version            print the StarcallOS release this server matches
 `;
 
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): ServerConfig {

@@ -56,3 +56,8 @@ jobs:
 
       - name: Test (all packages)
         run: pnpm -r test
+
+      # The standalone MCP server attached to each release: bundle it, then run
+      # it from an empty folder over MCP stdio, including refused schemas.
+      - name: Bundle and smoke-test standalone MCP server
+        run: pnpm -C packages/mcp-server bundle && pnpm -C packages/mcp-server smoke:bundle

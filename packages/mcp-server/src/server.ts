@@ -7,9 +7,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { assertSchemaCurrent } from '@starcall/services';
 import { NotFoundError, toolsForScopes, type ToolContext } from './tools';
 import type { AuditLog } from './audit';
+import { RELEASE_VERSION, SHIPPED_MIGRATIONS } from './build_info';
 
 export const SERVER_NAME = 'starcall';
-export const SERVER_VERSION = '0.1.0';
+// The release version in a standalone bundle, so a client can show which
+// StarcallOS release the server matches; a checkout reports 0.0.0-dev.
+export const SERVER_VERSION = RELEASE_VERSION ?? '0.0.0-dev';
 
 const countResults = (out: unknown): number => {
   if (out && typeof out === 'object') {
@@ -42,7 +45,7 @@ export function buildServer(ctx: ToolContext, audit?: AuditLog): McpServer {
       async (args: Record<string, unknown>) => {
         const started = Date.now();
         try {
-          assertSchemaCurrent(ctx.db);
+          assertSchemaCurrent(ctx.db, SHIPPED_MIGRATIONS);
           const out = await tool.run(ctx, args ?? {});
           audit?.record({ tool: tool.name, ok: true, ms: Date.now() - started, results: countResults(out) });
           return { content: [{ type: 'text' as const, text: JSON.stringify(out) }] };

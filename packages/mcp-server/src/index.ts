@@ -13,7 +13,8 @@ import { assertSchemaCurrent, openDbReadOnly } from '@starcall/services';
 import { USAGE, parseArgs } from './config';
 import { createLoopbackEmbedder } from './embedder';
 import { createFileAuditLog } from './audit';
-import { buildServer } from './server';
+import { SERVER_VERSION, buildServer } from './server';
+import { SHIPPED_MIGRATIONS } from './build_info';
 
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
@@ -21,9 +22,13 @@ async function main(): Promise<void> {
     process.stderr.write(USAGE);
     return;
   }
+  if (argv.includes('--version')) {
+    process.stdout.write(`${SERVER_VERSION}\n`);
+    return;
+  }
   const cfg = parseArgs(argv);
   const db = openDbReadOnly(cfg.dbPath);
-  assertSchemaCurrent(db);
+  assertSchemaCurrent(db, SHIPPED_MIGRATIONS);
   const { embedder, note } = await createLoopbackEmbedder(db, {
     enabled: cfg.embeddings, url: cfg.embedUrl, model: cfg.embedModel,
   });
@@ -41,7 +46,7 @@ async function main(): Promise<void> {
 
   await server.connect(new StdioServerTransport());
   process.stderr.write(
-    `starcall-mcp ready (scopes: ${[...cfg.scopes].join(',')}; search: ${embedder ? `hybrid via ${embedder.model}` : 'keyword'})\n`,
+    `starcall-mcp ${SERVER_VERSION} ready (scopes: ${[...cfg.scopes].join(',')}; search: ${embedder ? `hybrid via ${embedder.model}` : 'keyword'})\n`,
   );
 }
 

@@ -9,7 +9,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "start": "node --no-warnings dist/index.js"
+    "start": "node --no-warnings dist/index.js",
+    "bundle": "node scripts/bundle.mjs",
+    "smoke:bundle": "node scripts/smoke-bundle.mjs dist-bundle/starcall-mcp.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -18,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
+    "esbuild": "0.28.2",
     "typescript": "*",
     "vitest": "5.1.0"
   }

@@ -91,6 +91,18 @@ describe('migration version check', () => {
     db.close();
   });
 
+  it('accepts the shipped migrations as a list of names (standalone bundle)', () => {
+    openDb(dbPath).close();
+    const shipped = fs.readdirSync(MIGRATIONS_DIR).filter(f => f.endsWith('.sql')).sort();
+    const db = openDbReadOnly(dbPath);
+    expect(assertSchemaCurrent(db, shipped).applied).toBe(shipped.length);
+    // Non-.sql names are ignored, as they are when reading the folder.
+    expect(migrationStatus(db, [...shipped, 'README.md']).missing).toEqual([]);
+    expect(() => assertSchemaCurrent(db, [...shipped, '9999_future.sql'])).toThrow(/Open StarcallOS once/);
+    expect(() => assertSchemaCurrent(db, shipped.slice(0, -1))).toThrow(/newer version/);
+    db.close();
+  });
+
   it('rejects a file that is not a StarcallOS database', () => {
     const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
     const other = new DatabaseSync(dbPath);

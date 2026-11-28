@@ -35,7 +35,17 @@ export function openDbReadOnly(dbPath: string): DatabaseSync {
   return db;
 }
 
-export function migrationStatus(db: DatabaseSync, migrationsDir = MIGRATIONS_DIR): MigrationStatus {
+// What this code ships: a migrations folder (read from disk), or the file names
+// themselves. The standalone MCP bundle has no migrations folder beside it, so
+// it passes the list it embedded at build time.
+export type ShippedMigrations = string | readonly string[];
+
+function shippedNames(shipped: ShippedMigrations): string[] {
+  const names = typeof shipped === 'string' ? fs.readdirSync(shipped) : [...shipped];
+  return names.filter(f => f.endsWith('.sql')).sort();
+}
+
+export function migrationStatus(db: DatabaseSync, migrations: ShippedMigrations = MIGRATIONS_DIR): MigrationStatus {
   const hasTable = db
     .prepare(`SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = '_migrations'`)
     .get();
@@ -45,7 +55,7 @@ export function migrationStatus(db: DatabaseSync, migrationsDir = MIGRATIONS_DIR
   const applied = new Set(
     (db.prepare('SELECT name FROM _migrations').all() as Array<{ name: string }>).map(r => r.name),
   );
-  const shipped = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sql')).sort();
+  const shipped = shippedNames(migrations);
   const shippedSet = new Set(shipped);
   return {
     applied: applied.size,
@@ -56,8 +66,8 @@ export function migrationStatus(db: DatabaseSync, migrationsDir = MIGRATIONS_DIR
 
 // Refuse to serve a schema this code was not written against. The app owns
 // migrations; a reader must never apply them.
-export function assertSchemaCurrent(db: DatabaseSync, migrationsDir = MIGRATIONS_DIR): MigrationStatus {
-  const s = migrationStatus(db, migrationsDir);
+export function assertSchemaCurrent(db: DatabaseSync, migrations: ShippedMigrations = MIGRATIONS_DIR): MigrationStatus {
+  const s = migrationStatus(db, migrations);
   if (s.missing.length > 0) {
     throw new SchemaMismatchError(
       `The StarcallOS database is ${s.missing.length} migration(s) behind this code ` +
@@ -67,7 +77,7 @@ export function assertSchemaCurrent(db: DatabaseSync, migrationsDir = MIGRATIONS
   if (s.unknown.length > 0) {
     throw new SchemaMismatchError(
       `The StarcallOS database was upgraded by a newer version (${s.unknown[s.unknown.length - 1]}). ` +
-      `Update this checkout before reading it.`,
+      `Update the MCP server to match your StarcallOS version before reading it.`,
     );
   }
   return s;
