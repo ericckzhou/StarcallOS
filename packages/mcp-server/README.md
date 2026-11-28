@@ -11,7 +11,26 @@ port. StarcallOS works exactly the same whether or not anything uses it.
 
 ## Run it
 
-Requires Node.js 22.13 or newer (for `node:sqlite`).
+Requires Node.js 22.13 or newer (for `node:sqlite`). Check with `node --version`.
+
+### From a release download (no checkout needed)
+
+Every [GitHub release](https://github.com/ericckzhou/StarcallOS/releases)
+from 0.4.1 on includes `starcall-mcp.js`, a single file with everything bundled
+in. Use one from the **same release as the app you have installed**:
+
+1. Download `starcall-mcp.js` from that release and save it anywhere, for
+   example `C:\Tools\starcall-mcp.js`. Optionally check it against the release's
+   `SHA256SUMS.txt`.
+2. Run `node starcall-mcp.js --version`. It prints the StarcallOS release the
+   file matches.
+3. Point your MCP client at it (see Client configuration below, using this file
+   in place of `dist/index.js`).
+
+StarcallOS doesn't need to be running. The server finds the app's database on
+its own (`%APPDATA%\StarcallOS\stellaria.db` on Windows).
+
+### From a source checkout
 
 ```sh
 pnpm -C packages/services build
@@ -19,9 +38,25 @@ pnpm -C packages/mcp-server build
 node --no-warnings packages/mcp-server/dist/index.js --help
 ```
 
-Open StarcallOS at least once after updating the code. The app owns database
-migrations, and the server refuses to read a database that is behind (or ahead
-of) the code it was built from.
+To build the standalone file yourself: `pnpm -C packages/mcp-server bundle`
+(writes `dist-bundle/starcall-mcp.js`), then `pnpm -C packages/mcp-server
+smoke:bundle` to run it from an empty folder over MCP stdio.
+
+### Versions must match
+
+The app owns database migrations, and the server refuses to read a database
+that is behind or ahead of the code it was built from:
+
+- *"… migration(s) behind this code … Open StarcallOS once"*: the server is
+  newer than your app's database. Open StarcallOS so it can upgrade, or use the
+  `starcall-mcp.js` from your installed release.
+- *"… upgraded by a newer version … Update the MCP server"*: you updated the
+  app. Download the `starcall-mcp.js` from the new release (or update your
+  checkout).
+
+The same check runs on every call, so updating the app while a client is
+connected makes the next call fail with that message instead of returning
+wrong results.
 
 For passage search, build the passage index in the app first (Settings →
 Passage index, or the Ask tab). Until then `search_passages` returns nothing,
@@ -64,6 +99,7 @@ npx @modelcontextprotocol/inspector node --no-warnings packages/mcp-server/dist/
 | `--embed-model <name>` | the model the passage index was built with | Embedding model |
 | `--no-embeddings` | off | Keyword search only |
 | `--log <path\|off>` | `<userData>/mcp.log` | Audit log (metadata only) |
+| `--version` | | Print the StarcallOS release this server matches (`0.0.0-dev` from a checkout) |
 
 ## Tools
 

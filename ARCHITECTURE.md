@@ -321,8 +321,18 @@ on the app running. Usage, tools and the security model are in
 - **Data access:** `openDbReadOnly` (`core/infra/readonly.ts`): SQLite
   `readOnly`, no migrations, no backup. `assertSchemaCurrent` compares
   `_migrations` with the shipped migration files at startup and on every call.
-  A DB that is behind ("open StarcallOS once") or ahead ("update this checkout")
-  is refused. The app remains the only migrator.
+  A DB that is behind ("open StarcallOS once") or ahead ("update the MCP
+  server") is refused. The app remains the only migrator.
+- **Standalone release file:** `scripts/bundle.mjs` (esbuild) bundles the server,
+  services and npm deps into one CJS `starcall-mcp.js`; Node built-ins
+  (`node:sqlite`) stay external, so it runs with Node 22.13+ from any folder.
+  With no migrations folder beside it, the bundle bakes in the migration file
+  names (`__STARCALL_MIGRATIONS__`, passed to `assertSchemaCurrent`) and the app
+  version (`__STARCALL_VERSION__`, reported as the MCP server version and by
+  `--version`); `build_info.ts` falls back to the folder and `0.0.0-dev` in a
+  checkout. The release workflow builds it on Linux from the tagged checkout,
+  runs `scripts/smoke-bundle.mjs` (empty folder, MCP stdio, refused schemas)
+  and attaches it to the release; CI runs the same smoke test.
 - **No second retrieval system:** the tools call exported services functions
   only (`retrieveChunks`, `getChunkWindow`, `searchConcepts`,
   `listConceptSourceEvidence`, `getConceptPrerequisites`, `getStudyProgress`,

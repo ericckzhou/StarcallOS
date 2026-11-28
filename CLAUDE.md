@@ -407,7 +407,12 @@ Remember these as the active state of the repo:
   Never expose attempt answer text, grader output, LLM traces or settings. Use
   `listConceptSourceEvidence(db, id, { persistSeed: false })` on read-only
   handles, because the default path writes. Keep it read-only; write tools need
-  a new plan. Details: ARCHITECTURE.md "MCP Server".
+  a new plan. Each release also ships a standalone `starcall-mcp.js`
+  (`scripts/bundle.mjs`, esbuild; runs with Node 22.13+, no checkout). It has
+  no migrations folder, so it bakes in the migration names + app version
+  (`build_info.ts`); anything new that reads files relative to services'
+  `__dirname` breaks the bundle. `smoke:bundle` (CI + release) catches that.
+  Details: ARCHITECTURE.md "MCP Server".
 - User-facing provider text should say "configured LLM provider" unless a
   feature is truly Groq-specific.
 - `.claude/agents/ipc-contract-reviewer.md` is a project review agent that

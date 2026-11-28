@@ -79,6 +79,16 @@ jobs:
         # a defined tag makes electron-builder try to self-publish and fail.
         run: pnpm -C apps/desktop exec electron-vite build && pnpm -C apps/desktop exec electron-builder --publish never
 
+      # The standalone MCP server (one platform-independent .js, run with Node
+      # 22.13+). Built once, on Linux, from the same checkout as the app, then
+      # smoke-tested from an empty folder before it is shipped.
+      - name: Bundle and smoke-test standalone MCP server
+        if: matrix.name == 'linux'
+        run: |
+          pnpm -C packages/mcp-server bundle
+          pnpm -C packages/mcp-server smoke:bundle
+          mkdir -p dist-mcp && cp packages/mcp-server/dist-bundle/starcall-mcp.js dist-mcp/
+
       # Hand the freshly built binaries off to the publish job. Distributables
       # only (electron-builder also drops blockmaps / unpacked dirs we don't ship).
       - name: Upload build artifacts
@@ -90,6 +100,14 @@ jobs:
             apps/desktop/dist/*.dmg
             apps/desktop/dist/*.zip
             apps/desktop/dist/*.AppImage
+          if-no-files-found: error
+
+      - name: Upload standalone MCP server
+        if: matrix.name == 'linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-mcp
+          path: dist-mcp/starcall-mcp.js
           if-no-files-found: error
 
   publish:
@@ -128,6 +146,7 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.AppImage
+            dist/starcall-mcp.js
             dist/SHA256SUMS.txt
           generate_release_notes: true
           draft: false
