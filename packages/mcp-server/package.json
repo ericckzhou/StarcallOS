@@ -19,9 +19,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
+    "@types/node": "^22.20.7",
     "esbuild": "0.28.2",
     "typescript": "*",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
