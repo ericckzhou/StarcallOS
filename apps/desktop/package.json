@@ -19,7 +19,7 @@
     "@starcall/services": "workspace:*",
     "@starcall/shared": "workspace:*",
     "@tesseract.js-data/eng": "1.0.0",
-    "katex": "^0.19.1",
+    "katex": "^0.19.4",
     "tesseract.js": "7.0.0"
   },
   "devDependencies": {
